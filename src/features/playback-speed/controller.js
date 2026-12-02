@@ -92,9 +92,10 @@ function createAudioSinks(onError) {
 /**
  * The controller: `getPlayer()` is YouTube's player element (or null),
  * `notify(text)` shows a toast, `isOn()` whether the setting is on, and
- * `isSupported()` whether this TV can (WebCodecs' AudioDecoder).
+ * `isSupported()` whether this TV can (WebCodecs' AudioDecoder), and
+ * `onSpeedChange()` updates the settings panel's current value.
  */
-export function createSpeedController({ getPlayer, notify, isOn, isSupported }) {
+export function createSpeedController({ getPlayer, notify, isOn, isSupported, onSpeedChange }) {
   let currentSpeed = 1;
   let pending = null;
   let lastReloadAt = 0;
@@ -108,6 +109,7 @@ export function createSpeedController({ getPlayer, notify, isOn, isSupported }) 
   function setCurrent(speed) {
     currentSpeed = speed;
     setQualityCappedBySpeed(speed > CAP_ABOVE);
+    if (onSpeedChange) onSpeedChange();
   }
 
   /** The player's position in seconds, 0 when it cannot say. */

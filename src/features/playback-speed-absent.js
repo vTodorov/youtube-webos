@@ -6,6 +6,9 @@ import { showNotification } from '../ui/toast/index.js';
 /** Whether this build can change the playback speed: never. */
 export const playbackSpeedSupported = false;
 
+/** The legacy build always plays at normal speed. */
+export const getPlaybackSpeed = () => 1;
+
 /** The Playback Speed + and - shortcuts: says the TV cannot. */
 export function stepSpeed() {
   showNotification('Playback speed needs webOS 23 or newer');

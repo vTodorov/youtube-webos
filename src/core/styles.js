@@ -7,10 +7,15 @@ const pending = [];
 
 /** Puts every queued stylesheet into the page as one <style> element. */
 function insertPending() {
+  const target = document.head || document.documentElement;
+  if (!target) {
+    document.addEventListener('DOMContentLoaded', insertPending, { once: true });
+    return;
+  }
   const style = document.createElement('style');
   style.textContent = pending.join('');
   pending.length = 0;
-  (document.head || document.documentElement).appendChild(style);
+  target.appendChild(style);
 }
 
 /** Queues a stylesheet's text; the first one schedules the insertion, after the bundle's run. */

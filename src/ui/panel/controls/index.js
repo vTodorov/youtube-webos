@@ -9,6 +9,7 @@ export {
   createLogoControl,
   createVideoCodecControl,
   createThemeControl,
+  createPlaybackSpeedControl,
   createThumbnailQualityControl,
   createSegmentControl,
   createShortcutControl,

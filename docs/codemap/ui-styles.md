@@ -41,7 +41,7 @@ The shelf backdrop's opacity, written as a rule of its own rather than a custom 
 Sets every class of HTML_CLASSES on &lt;html> from its settings and keeps it in step, and writes the OLED shelf opacity rule.
 
 - **Calls:** [core/config.js › configAddChangeListener](core.md#fn-config-js-configaddchangelistener), [core/dom.js › debounce](core.md#fn-dom-js-debounce), [initHtmlClasses.sync](#fn-html-classes-js-inithtmlclasses-sync), [syncOledShelfOpacity](#fn-html-classes-js-syncoledshelfopacity)
-- **Called by:** [ui/index.js (at load)](ui.md#mod-index-js)
+- **Called by:** [ui/index.js › startUI](ui.md#fn-index-js-startui)
 - **Settings:** listens to `enableOledCareMode`, `videoShelfOpacity`
 
 <a id="fn-html-classes-js-inithtmlclasses-sync"></a>

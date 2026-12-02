@@ -191,4 +191,5 @@ function startupScan() {
 }
 
 document.addEventListener('focusin', onFocusIn, true);
-startupScan();
+if (document.documentElement) startupScan();
+else document.addEventListener('DOMContentLoaded', startupScan, { once: true });

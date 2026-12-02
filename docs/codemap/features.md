@@ -63,12 +63,12 @@ Wraps window.fetch so the request that wakes webOS's cast receiver fails like a 
 >
 > The closing classes, the overlay and the panel are in core/selectors.js (PANEL_CLOSING_CLASSES, ANIMATED_OVERLAY, OVERLAY_PANEL).
 
-194 lines · imports [core/log.js](core.md#mod-log-js), [core/selectors.js](core.md#mod-selectors-js) · imported by [userScript.js](app.md#mod-userscript-js)
+195 lines · imports [core/log.js](core.md#mod-log-js), [core/selectors.js](core.md#mod-selectors-js) · imported by [userScript.js](app.md#mod-userscript-js)
 
 **At load:**
 
 - **Calls:** [core/log.js › createLogger](core.md#fn-log-js-createlogger), [onFocusIn](#fn-comments-fix-js-onfocusin), [startupScan](#fn-comments-fix-js-startupscan)
-- **Events:** listens to `focusin`
+- **Events:** listens to `focusin`, `DOMContentLoaded`
 - **Selectors:** `PANEL_CLOSING_CLASSES`, `ANIMATED_OVERLAY`, `OVERLAY_PANEL`, `ENGAGEMENT_PANEL_LIST`
 
 <a id="fn-comments-fix-js-iszero"></a>
@@ -193,17 +193,22 @@ Applies the YouTube Logo setting, and follows it.
 
 > What the legacy build (webOS 3 to 6) has in place of features/playback-speed (webpack.config.js): the speed engine needs WebCodecs, which none of those TVs have, so the shortcuts only say so and the panel shows no row.
 
-15 lines · imports [ui/toast/index.js](ui-toast.md#mod-index-js)
+18 lines · imports [ui/toast/index.js](ui-toast.md#mod-index-js)
+
+<a id="fn-playback-speed-absent-js-getplaybackspeed"></a>
+**`getPlaybackSpeed()`** · arrow, exported · L10–10
+
+The legacy build always plays at normal speed.
 
 <a id="fn-playback-speed-absent-js-stepspeed"></a>
-**`stepSpeed()`** · function, exported · L10–12
+**`stepSpeed()`** · function, exported · L13–15
 
 The Playback Speed + and - shortcuts: says the TV cannot.
 
 - **Calls:** [ui/toast/index.js › showNotification](ui-toast.md#fn-index-js-shownotification)
 
 <a id="fn-playback-speed-absent-js-resetspeed"></a>
-**`resetSpeed()`** · function, exported · L15–15
+**`resetSpeed()`** · function, exported · L18–18
 
 The Playback Speed 1x shortcut: nothing to reset.
 

@@ -18,6 +18,8 @@ import {
   uiThemes
 } from '../../../core/config.js';
 import { REMOTE_KEYS } from '../../../core/remote.js';
+import { isWatchPage } from '../../../core/page-state.js';
+import { getPlaybackSpeed, stepSpeed } from '../../../features/playback-speed/index.js';
 import { createElement } from '../../dom.js';
 import { createColorPicker } from './color-picker.js';
 import { setUnavailable } from './checkbox.js';
@@ -166,6 +168,26 @@ export const createVideoCodecControl = () =>
 
 /** The UI Theme row. */
 export const createThemeControl = () => createAlignedCycleControl('uiTheme', uiThemes);
+
+/** Changes the current video's speed through the app's engine. */
+export function createPlaybackSpeedControl() {
+  const { container, updateDisplay } = createControlRow(
+    'Playback Speed',
+    () => `${getPlaybackSpeed()}x`,
+    () => stepSpeed(-1),
+    () => stepSpeed(1)
+  );
+  /** Keeps the row in step with the setting, the page and the controller. */
+  const sync = () => {
+    setUnavailable(container, !configRead('enablePlaybackSpeed') || !isWatchPage());
+    updateDisplay();
+  };
+  configAddChangeListener('enablePlaybackSpeed', sync);
+  window.addEventListener('ytaf-page-update', sync);
+  window.addEventListener('ytaf-playback-speed-change', updateDisplay);
+  sync();
+  return container;
+}
 
 /** The Thumbnail Strategy row, greyed out while Max Thumbnail Quality is off. */
 export function createThumbnailQualityControl() {

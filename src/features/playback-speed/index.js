@@ -4,8 +4,8 @@
 // rescales the video's own timeline instead, and plays the sound through
 // WebCodecs and Web Audio, time-stretched with the pitch kept. 0.25x to 2x.
 //
-// Picked in YouTube's own Settings > Speed menu (native-menu.js) or with the
-// Playback Speed +, - and 1x shortcuts. Nothing is installed until the setting
+// Picked in UI Tweaks, YouTube's own Settings > Speed menu (native-menu.js),
+// or with the Playback Speed +, - and 1x shortcuts. Nothing is installed until the setting
 // is on; turned off, the speed goes back to 1x at once and everything installed
 // stands aside. The legacy build has playback-speed-absent.js in its place.
 import { configRead, configAddChangeListener } from '../../core/config.js';
@@ -45,6 +45,9 @@ const getPlayer = () =>
 
 let controller = null;
 
+/** The session's current speed, also before the engine is installed. */
+export const getPlaybackSpeed = () => (controller ? controller.getSpeed() : 1);
+
 /**
  * Installs everything, once, the first time the setting is on: the engine's
  * MediaSource hook, YouTube's speed menu and button, and the cap of the next
@@ -56,7 +59,8 @@ function install() {
     getPlayer,
     notify: showNotification,
     isOn,
-    isSupported: () => playbackSpeedSupported
+    isSupported: () => playbackSpeedSupported,
+    onSpeedChange: () => window.dispatchEvent(new Event('ytaf-playback-speed-change'))
   });
   installMseHook(window, {
     getSpeed: controller.getSpeed,

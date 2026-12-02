@@ -15,8 +15,9 @@ const IGNORE_AFTER_RELOAD_MS = 3000;
 
 /**
  * Switches on the Speed button of a parsed response's transport controls (top
- * level, or under playerOverlays), giving it the command that opens YouTube's
- * speed overlay when it has none. Returns how many buttons it switched on.
+ * level, or under playerOverlays). A disabled button can carry a command that
+ * shows the unavailable message. Give it a command that opens the speed overlay.
+ * Returns how many buttons it switched on.
  */
 export function enableSpeedButton(response) {
   const holder =
@@ -35,7 +36,7 @@ export function enableSpeedButton(response) {
       const button = action.button && action.button.buttonRenderer;
       if (!button || !button.isDisabled) continue;
       button.isDisabled = false;
-      if (!button.command) {
+      if (button.command?.openClientOverlayAction?.type !== SPEED_OVERLAY_TYPE) {
         button.command = { openClientOverlayAction: { type: SPEED_OVERLAY_TYPE } };
       }
       enabled++;

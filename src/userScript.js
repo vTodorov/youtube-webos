@@ -58,7 +58,8 @@ if (typeof installBufferLimit === 'function' && getWebOSVersion() <= 4) {
 // The features that start once the hooks are in: the wordmark style applies
 // to the header, and Tracking Block's network hooks follow the adblock flags
 // (it rides on Ad Blocking, as the panel shows).
-initLogoStyle();
+if (document.documentElement) initLogoStyle();
+else document.addEventListener('DOMContentLoaded', initLogoStyle, { once: true });
 startTrackingBlock();
 
 (function oneTimeParamsCheck() {

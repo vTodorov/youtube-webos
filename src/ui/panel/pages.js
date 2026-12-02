@@ -26,7 +26,8 @@ import {
   createShortcutControl,
   createPreviewControl,
   createOpacityControl,
-  createThemeControl
+  createThemeControl,
+  createPlaybackSpeedControl
 } from './controls/index.js';
 import './pages.css';
 
@@ -238,8 +239,9 @@ export function buildUITweaksPage() {
     pageUITweaks.appendChild(
       createSection('Experimental', [
         createConfigCheckbox('enablePlaybackSpeed'),
+        createPlaybackSpeedControl(),
         helpLine(
-          'Pick a speed in the player Settings > Speed menu, or map Playback Speed +/- on the Shortcuts page. Restart the app after turning it on.'
+          'Open a video and use Left or Right on the Playback Speed row. You can also map Playback Speed +/- on the Shortcuts page.'
         )
       ])
     );

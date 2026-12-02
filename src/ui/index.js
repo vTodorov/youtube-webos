@@ -12,6 +12,11 @@ import './styles/yt-fixes.css';
 // The welcome toast below names the key either way.
 const menuKey = ensureMenuKey(false).key;
 
-initHtmlClasses();
+/** Applies the UI settings and welcomes the user once the page can show them. */
+function startUI() {
+  initHtmlClasses();
+  setTimeout(() => showNotification(`Press [${menuKey.toUpperCase()}] to open the settings`), 2000);
+}
 
-setTimeout(() => showNotification(`Press [${menuKey.toUpperCase()}] to open the settings`), 2000);
+if (document.body) startUI();
+else document.addEventListener('DOMContentLoaded', startUI, { once: true });

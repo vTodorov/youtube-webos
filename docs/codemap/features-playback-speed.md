@@ -10,7 +10,7 @@ Modules: [features/playback-speed/controller.js](#mod-controller-js), [features/
 
 > The playback speed: what it is, changing it, and the audio engine that plays the sound at it. A change reloads the video (loadVideoById at the current position): the engine decides a MediaSource's speed once, when YouTube creates its buffers (vendor/playback-speed/mse-hook.js). Rapid changes within RELOAD_DELAY_MS are one reload.
 
-239 lines · imports [vendor/playback-speed/audio-engine.js](vendor-playback-speed.md#mod-audio-engine-js), [vendor/playback-speed/mse-hook.js](vendor-playback-speed.md#mod-mse-hook-js), [core/config.js](core.md#mod-config-js), [core/speed-cap.js](core.md#mod-speed-cap-js), [core/player-state.js](core.md#mod-player-state-js), [features/playback-speed/log.js](#mod-log-js) · imported by [features/playback-speed/index.js](#mod-index-js)
+241 lines · imports [vendor/playback-speed/audio-engine.js](vendor-playback-speed.md#mod-audio-engine-js), [vendor/playback-speed/mse-hook.js](vendor-playback-speed.md#mod-mse-hook-js), [core/config.js](core.md#mod-config-js), [core/speed-cap.js](core.md#mod-speed-cap-js), [core/player-state.js](core.md#mod-player-state-js), [features/playback-speed/log.js](#mod-log-js) · imported by [features/playback-speed/index.js](#mod-index-js)
 
 <a id="fn-controller-js-restoreposition"></a>
 **`restorePosition(player, at, capped)`** · function · L31–50
@@ -55,20 +55,20 @@ Follows the &lt;video>'s volume and mute.
 The engine playing, or null.
 
 <a id="fn-controller-js-createspeedcontroller"></a>
-**`createSpeedController({ getPlayer, notify, isOn, isSupported })`** · function, exported · L97–239
+**`createSpeedController({ getPlayer, notify, isOn, isSupported, onSpeedChange })`** · function, exported · L98–241
 
-The controller: `getPlayer()` is YouTube's player element (or null), `notify(text)` shows a toast, `isOn()` whether the setting is on, and `isSupported()` whether this TV can (WebCodecs' AudioDecoder).
+The controller: `getPlayer()` is YouTube's player element (or null), `notify(text)` shows a toast, `isOn()` whether the setting is on, and `isSupported()` whether this TV can (WebCodecs' AudioDecoder), and `onSpeedChange()` updates the settings panel's current value.
 
 - **Calls:** [createAudioSinks](#fn-controller-js-createaudiosinks), [createSpeedController.onError](#fn-controller-js-createspeedcontroller-onerror)
 - **Called by:** [features/playback-speed/index.js › install](#fn-index-js-install)
 
 <a id="fn-controller-js-createspeedcontroller-getspeed"></a>
-**`createSpeedController.getSpeed()`** · arrow · L105–105
+**`createSpeedController.getSpeed()`** · arrow · L106–106
 
 The speed in effect: 1 while the setting is off or the TV cannot.
 
 <a id="fn-controller-js-createspeedcontroller-setcurrent"></a>
-**`createSpeedController.setCurrent(speed)`** · function · L108–111
+**`createSpeedController.setCurrent(speed)`** · function · L109–113
 
 Records a new speed, and whether it holds the video at 1080p (core/speed-cap.js).
 
@@ -76,14 +76,14 @@ Records a new speed, and whether it holds the video at 1080p (core/speed-cap.js)
 - **Called by:** [createSpeedController.onError](#fn-controller-js-createspeedcontroller-onerror), [createSpeedController.setSpeed](#fn-controller-js-createspeedcontroller-setspeed), [createSpeedController.stop](#fn-controller-js-createspeedcontroller-stop)
 
 <a id="fn-controller-js-createspeedcontroller-position"></a>
-**`createSpeedController.position(player)`** · function · L114–120
+**`createSpeedController.position(player)`** · function · L116–122
 
 The player's position in seconds, 0 when it cannot say.
 
 - **Called by:** [createSpeedController.scheduleReload](#fn-controller-js-createspeedcontroller-schedulereload)
 
 <a id="fn-controller-js-createspeedcontroller-applyreload"></a>
-**`createSpeedController.applyReload({ position: at, fromSpeed })`** · function · L123–153
+**`createSpeedController.applyReload({ position: at, fromSpeed })`** · function · L125–155
 
 Reloads the video at the new speed, unless the burst came back to where it started.
 
@@ -93,7 +93,7 @@ Reloads the video at the new speed, unless the burst came back to where it start
 - **Browser:** `setTimeout`
 
 <a id="fn-controller-js-createspeedcontroller-schedulereload"></a>
-**`createSpeedController.scheduleReload(fromSpeed, immediate)`** · function · L156–172
+**`createSpeedController.scheduleReload(fromSpeed, immediate)`** · function · L158–174
 
 Reloads RELOAD_DELAY_MS from now (at once with `immediate`), keeping the burst's start.
 
@@ -102,7 +102,7 @@ Reloads RELOAD_DELAY_MS from now (at once with `immediate`), keeping the burst's
 - **Browser:** `setTimeout`
 
 <a id="fn-controller-js-createspeedcontroller-setspeed"></a>
-**`createSpeedController.setSpeed(speed, { immediate = false })`** · function · L179–193
+**`createSpeedController.setSpeed(speed, { immediate = false })`** · function · L181–195
 
 Plays at `speed` (one of SUPPORTED_SPEEDS): says so, and reloads (at once with `immediate`, for a pick from YouTube's menu). Says why not when the setting is off or the TV cannot.
 
@@ -110,28 +110,28 @@ Plays at `speed` (one of SUPPORTED_SPEEDS): says so, and reloads (at once with `
 - **Called by:** [createSpeedController.reset](#fn-controller-js-createspeedcontroller-reset), [createSpeedController.step](#fn-controller-js-createspeedcontroller-step)
 
 <a id="fn-controller-js-createspeedcontroller-step"></a>
-**`createSpeedController.step(dir)`** · function · L196–201
+**`createSpeedController.step(dir)`** · function · L198–203
 
 One step up (dir >= 0) or down the speeds, stopping at the ends.
 
 - **Calls:** [createSpeedController.setSpeed](#fn-controller-js-createspeedcontroller-setspeed)
 
 <a id="fn-controller-js-createspeedcontroller-reset"></a>
-**`createSpeedController.reset()`** · function · L204–206
+**`createSpeedController.reset()`** · function · L206–208
 
 Back to 1x.
 
 - **Calls:** [createSpeedController.setSpeed](#fn-controller-js-createspeedcontroller-setspeed)
 
 <a id="fn-controller-js-createspeedcontroller-stop"></a>
-**`createSpeedController.stop()`** · function · L209–214
+**`createSpeedController.stop()`** · function · L211–216
 
 The setting was turned off: back to 1x at once, not on the next video.
 
 - **Calls:** [createSpeedController.scheduleReload](#fn-controller-js-createspeedcontroller-schedulereload), [createSpeedController.setCurrent](#fn-controller-js-createspeedcontroller-setcurrent)
 
 <a id="fn-controller-js-createspeedcontroller-onerror"></a>
-**`createSpeedController.onError(e)`** · function · L217–224
+**`createSpeedController.onError(e)`** · function · L219–226
 
 The engine cannot play this video (an audio codec WebCodecs lacks): back to 1x.
 
@@ -139,7 +139,7 @@ The engine cannot play this video (an audio codec WebCodecs lacks): back to 1x.
 - **Called by:** [createSpeedController](#fn-controller-js-createspeedcontroller)
 
 <a id="fn-controller-js-createspeedcontroller-lastreloadat"></a>
-**`createSpeedController.lastReloadAt()`** · property · L237–237
+**`createSpeedController.lastReloadAt()`** · property · L239–239
 
 When the last speed change reloaded the video (Date.now()), 0 before any.
 
@@ -149,9 +149,9 @@ When the last speed change reloaded the video (Date.now()), 0 before any.
 
 > Playback speed (experimental, off by default; webOS 23 and newer, the webOS 22+ build only). webOS's media pipeline ignores video.playbackRate, so the engine (src/vendor/playback-speed) keeps the decoder at 1x and rescales the video's own timeline instead, and plays the sound through WebCodecs and Web Audio, time-stretched with the pitch kept. 0.25x to 2x.
 >
-> Picked in YouTube's own Settings > Speed menu (native-menu.js) or with the Playback Speed +, - and 1x shortcuts. Nothing is installed until the setting is on; turned off, the speed goes back to 1x at once and everything installed stands aside. The legacy build has playback-speed-absent.js in its place.
+> Picked in UI Tweaks, YouTube's own Settings > Speed menu (native-menu.js), or with the Playback Speed +, - and 1x shortcuts. Nothing is installed until the setting is on; turned off, the speed goes back to 1x at once and everything installed stands aside. The legacy build has playback-speed-absent.js in its place.
 
-118 lines · imports [core/config.js](core.md#mod-config-js), [core/selectors.js](core.md#mod-selectors-js), [core/player-state.js](core.md#mod-player-state-js), [ui/toast/index.js](ui-toast.md#mod-index-js), [vendor/playback-speed/mse-hook.js](vendor-playback-speed.md#mod-mse-hook-js), [features/adblock/parse-hook.js](features-adblock.md#mod-parse-hook-js), [features/playback-speed/controller.js](#mod-controller-js), [features/playback-speed/native-menu.js](#mod-native-menu-js), [features/playback-speed/log.js](#mod-log-js) · imported by [ui/panel/pages.js](ui-panel.md#mod-pages-js), [ui/shortcuts/actions.js](ui-shortcuts.md#mod-actions-js), [userScript.js](app.md#mod-userscript-js)
+122 lines · imports [core/config.js](core.md#mod-config-js), [core/selectors.js](core.md#mod-selectors-js), [core/player-state.js](core.md#mod-player-state-js), [ui/toast/index.js](ui-toast.md#mod-index-js), [vendor/playback-speed/mse-hook.js](vendor-playback-speed.md#mod-mse-hook-js), [features/adblock/parse-hook.js](features-adblock.md#mod-parse-hook-js), [features/playback-speed/controller.js](#mod-controller-js), [features/playback-speed/native-menu.js](#mod-native-menu-js), [features/playback-speed/log.js](#mod-log-js) · imported by [ui/panel/controls/cycle-row.js](ui-panel.md#mod-controls-cycle-row-js), [ui/panel/pages.js](ui-panel.md#mod-pages-js), [ui/shortcuts/actions.js](ui-shortcuts.md#mod-actions-js), [userScript.js](app.md#mod-userscript-js)
 
 **At load:**
 
@@ -176,26 +176,33 @@ YouTube's player element, or null.
 - **Selectors:** `PLAYER_ID`, `HTML5_PLAYER_FALLBACK`
 - **Browser:** `querySelector`
 
+<a id="fn-index-js-getplaybackspeed"></a>
+**`getPlaybackSpeed()`** · arrow, exported · L49–49
+
+The session's current speed, also before the engine is installed.
+
+- **Called by:** [ui/panel/controls/cycle-row.js › createPlaybackSpeedControl](ui-panel.md#fn-controls-cycle-row-js-createplaybackspeedcontrol)
+
 <a id="fn-index-js-install"></a>
-**`install()`** · function · L53–93
+**`install()`** · function · L56–97
 
 Installs everything, once, the first time the setting is on: the engine's MediaSource hook, YouTube's speed menu and button, and the cap of the next video at 1080p above 1.25x.
 
 - **Calls:** [features/adblock/parse-hook.js › setParsedObjectStep](features-adblock.md#fn-parse-hook-js-setparsedobjectstep), [features/playback-speed/controller.js › createSpeedController](#fn-controller-js-createspeedcontroller), [getPlayer](#fn-index-js-getplayer), [isOn](#fn-index-js-ison), [features/playback-speed/native-menu.js › bindPlayerRate](#fn-native-menu-js-bindplayerrate), [features/playback-speed/native-menu.js › enableNativeSpeedMenu](#fn-native-menu-js-enablenativespeedmenu), [features/playback-speed/native-menu.js › enableSpeedButton](#fn-native-menu-js-enablespeedbutton), [features/playback-speed/native-menu.js › hookRateAssignments](#fn-native-menu-js-hookrateassignments), [vendor/playback-speed/mse-hook.js › installMseHook](vendor-playback-speed.md#fn-mse-hook-js-installmsehook)
 - **Called by:** [at load](#mod-index-js), [stepSpeed](#fn-index-js-stepspeed)
-- **Events:** listens to `yt-player-state-change`
+- **Events:** creates `ytaf-playback-speed-change`; listens to `yt-player-state-change`
 - **Browser:** `setInterval`
 
 <a id="fn-index-js-stepspeed"></a>
-**`stepSpeed(direction)`** · function, exported · L96–107
+**`stepSpeed(direction)`** · function, exported · L100–111
 
 One step up (+1) or down (-1) the speeds: the Playback Speed + and - shortcuts.
 
 - **Calls:** [install](#fn-index-js-install), [isOn](#fn-index-js-ison), [ui/toast/index.js › showNotification](ui-toast.md#fn-index-js-shownotification)
-- **Called by:** [ui/shortcuts/actions.js (at load)](ui-shortcuts.md#mod-actions-js)
+- **Called by:** [ui/panel/controls/cycle-row.js › createPlaybackSpeedControl](ui-panel.md#fn-controls-cycle-row-js-createplaybackspeedcontrol), [ui/shortcuts/actions.js (at load)](ui-shortcuts.md#mod-actions-js)
 
 <a id="fn-index-js-resetspeed"></a>
-**`resetSpeed()`** · function, exported · L110–112
+**`resetSpeed()`** · function, exported · L114–116
 
 Back to 1x: the Playback Speed 1x shortcut.
 
@@ -217,38 +224,38 @@ Back to 1x: the Playback Speed 1x shortcut.
 
 > YouTube's own speed controls on the TV app, which it turns off for webOS: the Speed button of the player's controls (switched on in the response that carries it) and the speed options of its Settings menu (a flag YouTube reads off its config objects). A speed picked there reaches the controller through the player's setPlaybackRate, which is wrapped wherever YouTube creates it. Everything here follows `isOn()`: with the feature off, YouTube sees what it would have seen.
 
-152 lines · imports [vendor/playback-speed/mse-hook.js](vendor-playback-speed.md#mod-mse-hook-js) · imported by [features/playback-speed/index.js](#mod-index-js)
+153 lines · imports [vendor/playback-speed/mse-hook.js](vendor-playback-speed.md#mod-mse-hook-js) · imported by [features/playback-speed/index.js](#mod-index-js)
 
 <a id="fn-native-menu-js-enablespeedbutton"></a>
-**`enableSpeedButton(response)`** · function, exported · L21–45
+**`enableSpeedButton(response)`** · function, exported · L22–46
 
-Switches on the Speed button of a parsed response's transport controls (top level, or under playerOverlays), giving it the command that opens YouTube's speed overlay when it has none. Returns how many buttons it switched on.
+Switches on the Speed button of a parsed response's transport controls (top level, or under playerOverlays). A disabled button can carry a command that shows the unavailable message. Give it a command that opens the speed overlay. Returns how many buttons it switched on.
 
 - **Called by:** [features/playback-speed/index.js › install](#fn-index-js-install)
 
 <a id="fn-native-menu-js-enablenativespeedmenu"></a>
-**`enableNativeSpeedMenu(isOn)`** · function, exported · L52–76
+**`enableNativeSpeedMenu(isOn)`** · function, exported · L53–77
 
 Makes YouTube offer its speed options while `isOn()`: `enableSpeedOptions` reads true on every object that does not set it itself (an object that assigns it keeps its own value). Returns the function that takes it away.
 
 - **Called by:** [features/playback-speed/index.js › install](#fn-index-js-install)
 
 <a id="fn-native-menu-js-wraprate"></a>
-**`wrapRate(original, controller)`** · function · L83–100
+**`wrapRate(original, controller)`** · function · L84–101
 
 The player's setPlaybackRate, wrapped: YouTube's own call goes through, and a supported speed other than the current one (a pick from its menu) is passed to the controller, unless it came right after a reload.
 
 - **Called by:** [bindPlayerRate](#fn-native-menu-js-bindplayerrate), [hookRateAssignments](#fn-native-menu-js-hookrateassignments)
 
 <a id="fn-native-menu-js-wraprate-wrapped"></a>
-**`wrapRate.wrapped(rate)`** · arrow · L86–97
+**`wrapRate.wrapped(rate)`** · arrow · L87–98
 
 setPlaybackRate as YouTube calls it, with the pick passed on.
 
 - **Calls:** [vendor/playback-speed/mse-hook.js › isSupportedSpeed](vendor-playback-speed.md#fn-mse-hook-js-issupportedspeed)
 
 <a id="fn-native-menu-js-hookrateassignments"></a>
-**`hookRateAssignments(controller)`** · function, exported · L108–136
+**`hookRateAssignments(controller)`** · function, exported · L109–137
 
 Wraps setPlaybackRate where YouTube assigns it on a plain object (its player API is built that way): an accessor on Object.prototype catches the assignment and stores the wrapped function as the object's own property. Returns the function that takes the accessor away.
 
@@ -256,7 +263,7 @@ Wraps setPlaybackRate where YouTube assigns it on a plain object (its player API
 - **Called by:** [features/playback-speed/index.js › install](#fn-index-js-install)
 
 <a id="fn-native-menu-js-bindplayerrate"></a>
-**`bindPlayerRate(player, controller)`** · function, exported · L143–152
+**`bindPlayerRate(player, controller)`** · function, exported · L144–153
 
 Wraps the setPlaybackRate of the player element itself (once), keeping the original for the controller to set the menu's value with. Returns whether it wrapped it now.
 

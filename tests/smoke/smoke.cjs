@@ -12,10 +12,12 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { JSDOM } = require('jsdom');
+const { UA, setUserAgent } = require('../harness/chrome38-env.cjs');
 const { createPage, flavour } = require('../harness/page.cjs');
 const { makeBrowse } = require('../harness/gen-payload.cjs');
 const { createReport } = require('../harness/report.cjs');
-const { wait, waitFor, toasts } = require('../harness/fixtures.cjs');
+const { KEYS, press, wait, waitFor, toasts } = require('../harness/fixtures.cjs');
 
 const legacy = flavour === 'legacy';
 // The bundle under test, as page.cjs reads it: the first argument, else dist/.
@@ -118,6 +120,46 @@ function hasBareRequire(src) {
     // What this build aliases away is bundle-check's.
     const src = fs.readFileSync(BUNDLE, 'utf8');
     t('no bare require() in the modern bundle', !hasBareRequire(src));
+
+    // WebAppMgr can inject the script before the HTML parser creates the root.
+    let startupError;
+    let hookInstalled;
+    const early = new JSDOM(
+      HTML.replace('WEB_PAGE_TYPE_BROWSE', 'WEB_PAGE_TYPE_ACCOUNT_SELECTOR'),
+      {
+        url: 'https://www.youtube.com/tv',
+        runScripts: 'outside-only',
+        pretendToBeVisual: true,
+        beforeParse(w) {
+          setUserAgent(w, UA.webos25);
+          w.fetch = () => Promise.reject(new Error('offline'));
+          const nativeParse = w.JSON.parse;
+          try {
+            w.eval(src);
+          } catch (e) {
+            startupError = e;
+          }
+          hookInstalled = w.JSON.parse !== nativeParse;
+        }
+      }
+    );
+    try {
+      await new Promise((resolve) => early.window.addEventListener('DOMContentLoaded', resolve));
+      t(
+        'document-start evaluation installs hooks without an HTML root',
+        !startupError && hookInstalled,
+        startupError?.message
+      );
+      const doc = early.window.document;
+      t('document-start styles are attached when HTML is ready', !!doc.head.querySelector('style'));
+      press(early.window, KEYS.GREEN, doc.body);
+      t(
+        'the green button opens settings on the account screen',
+        !!doc.querySelector('.ytaf-ui-container')
+      );
+    } finally {
+      early.window.close();
+    }
   }
 
   // force-codec's capability hooks: nothing on Auto (the default), and with a

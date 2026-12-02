@@ -51,9 +51,18 @@ Hides them for `ms` (a second call extends the window); returns showControls.
 
 > The settings UI and remote shortcuts: the panel (panel/), the shortcut router (shortcuts/), the &lt;html> classes behind the themes (styles/), the toasts (toast/). This file keeps the settings reachable and greets the user; the features themselves start in userScript.js.
 
-17 lines · imports [ui/toast/index.js](ui-toast.md#mod-index-js), [ui/shortcuts/bindings.js](ui-shortcuts.md#mod-bindings-js), [ui/shortcuts/router.js](ui-shortcuts.md#mod-router-js), [ui/styles/html-classes.js](ui-styles.md#mod-html-classes-js) · imported by [userScript.js](app.md#mod-userscript-js)
+22 lines · imports [ui/toast/index.js](ui-toast.md#mod-index-js), [ui/shortcuts/bindings.js](ui-shortcuts.md#mod-bindings-js), [ui/shortcuts/router.js](ui-shortcuts.md#mod-router-js), [ui/styles/html-classes.js](ui-styles.md#mod-html-classes-js) · imported by [userScript.js](app.md#mod-userscript-js)
 
 **At load:**
 
-- **Calls:** [ui/shortcuts/bindings.js › ensureMenuKey](ui-shortcuts.md#fn-bindings-js-ensuremenukey), [ui/styles/html-classes.js › initHtmlClasses](ui-styles.md#fn-html-classes-js-inithtmlclasses), [ui/toast/index.js › showNotification](ui-toast.md#fn-index-js-shownotification)
+- **Calls:** [ui/shortcuts/bindings.js › ensureMenuKey](ui-shortcuts.md#fn-bindings-js-ensuremenukey), [startUI](#fn-index-js-startui)
+- **Events:** listens to `DOMContentLoaded`
+
+<a id="fn-index-js-startui"></a>
+**`startUI()`** · function · L16–19
+
+Applies the UI settings and welcomes the user once the page can show them.
+
+- **Calls:** [ui/styles/html-classes.js › initHtmlClasses](ui-styles.md#fn-html-classes-js-inithtmlclasses), [ui/toast/index.js › showNotification](ui-toast.md#fn-index-js-shownotification)
+- **Called by:** [at load](#mod-index-js)
 - **Browser:** `setTimeout`

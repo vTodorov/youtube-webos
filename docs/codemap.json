@@ -415,6 +415,7 @@
     "features/screensaver-fix/index.js",
     "features/video-quality/index.js",
     "features/watch/index.js",
+    "ui/panel/controls/cycle-row.js",
     "ui/panel/panel.js",
     "ui/shortcuts/actions.js",
     "ui/shortcuts/playback.js",
@@ -603,7 +604,7 @@
   },
   {
    "path": "core/styles.js",
-   "lines": 20,
+   "lines": 25,
    "header": "Every stylesheet of the bundle in one <style> element, put in the page once. Each CSS import hands its text here while its module is evaluated (tools/css-collect-loader.cjs), in import order, and the element goes in once the bundle has run: one sheet, parsed once. A text node per stylesheet had the engine parse the growing sheet again for each of the sixteen.",
    "imports": [],
    "importedBy": [],
@@ -1927,7 +1928,7 @@
   },
   {
    "path": "features/comments-fix.js",
-   "lines": 194,
+   "lines": 195,
    "header": "Comments panel fix - https://github.com/NicholasBly/youtube-webos/issues/188\n\nBug (YouTube-side, also happens on the stock app, started late Sept 2026): pressing Back on the comments panel adds a \"closing\" class to <ytlr-animated-overlay> (currently `frHKed`). YouTube's CSS for that class collapses the panel contents to 0x0 immediately, but the comment list stays mounted for ~350ms while the close animation runs. The list watches its rows with a ResizeObserver, so it records every row as 0 tall and saves that into the per-video list state. Reopening restores that state: all rows stack at the top with height 0 and arrow-key navigation gets stuck.\n\nThe same thing happens to the Description panel, which uses the same overlay.\n\nFix: for every YouTube CSS rule tied to the closing classes that hides or zero-sizes something, add an override that keeps the element laid out but invisible. The panel looks the same while it closes, the ResizeObserver never sees 0, and the saved state keeps the real heights.\n\nThe closing class is ALSO briefly present while a panel opens, and the Description panel's rows are built and measured during that moment - so the override has to be in place before the first panel ever opens. The rules are found by scanning the stylesheets at startup (every second while the set of stylesheets still changes, for at most STARTUP_MAX_TRIES), with a scan on panel focus as a backstop. A broad fallback is used until the real rule is found.\n\nThe closing classes, the overlay and the panel are in core/selectors.js (PANEL_CLOSING_CLASSES, ANIMATED_OVERLAY, OVERLAY_PANEL).",
    "imports": [
     {
@@ -1955,7 +1956,8 @@
     ],
     "events": {
      "listen": [
-      "focusin"
+      "focusin",
+      "DOMContentLoaded"
      ]
     },
     "selectors": [
@@ -3007,7 +3009,7 @@
   },
   {
    "path": "features/playback-speed/controller.js",
-   "lines": 239,
+   "lines": 241,
    "header": "The playback speed: what it is, changing it, and the audio engine that plays the sound at it. A change reloads the video (loadVideoById at the current position): the engine decides a MediaSource's speed once, when YouTube creates its buffers (vendor/playback-speed/mse-hook.js). Rapid changes within RELOAD_DELAY_MS are one reload.",
    "imports": [
     {
@@ -3079,8 +3081,8 @@
   },
   {
    "path": "features/playback-speed/index.js",
-   "lines": 118,
-   "header": "Playback speed (experimental, off by default; webOS 23 and newer, the webOS 22+ build only). webOS's media pipeline ignores video.playbackRate, so the engine (src/vendor/playback-speed) keeps the decoder at 1x and rescales the video's own timeline instead, and plays the sound through WebCodecs and Web Audio, time-stretched with the pitch kept. 0.25x to 2x.\n\nPicked in YouTube's own Settings > Speed menu (native-menu.js) or with the Playback Speed +, - and 1x shortcuts. Nothing is installed until the setting is on; turned off, the speed goes back to 1x at once and everything installed stands aside. The legacy build has playback-speed-absent.js in its place.",
+   "lines": 122,
+   "header": "Playback speed (experimental, off by default; webOS 23 and newer, the webOS 22+ build only). webOS's media pipeline ignores video.playbackRate, so the engine (src/vendor/playback-speed) keeps the decoder at 1x and rescales the video's own timeline instead, and plays the sound through WebCodecs and Web Audio, time-stretched with the pitch kept. 0.25x to 2x.\n\nPicked in UI Tweaks, YouTube's own Settings > Speed menu (native-menu.js), or with the Playback Speed +, - and 1x shortcuts. Nothing is installed until the setting is on; turned off, the speed goes back to 1x at once and everything installed stands aside. The legacy build has playback-speed-absent.js in its place.",
    "imports": [
     {
      "from": "core/config.js",
@@ -3143,12 +3145,14 @@
     }
    ],
    "importedBy": [
+    "ui/panel/controls/cycle-row.js",
     "ui/panel/pages.js",
     "ui/shortcuts/actions.js",
     "userScript.js"
    ],
    "exports": [
     "playbackSpeedSupported",
+    "getPlaybackSpeed",
     "stepSpeed",
     "resetSpeed"
    ],
@@ -3167,6 +3171,7 @@
    "functions": [
     "features/playback-speed/index.js#isOn",
     "features/playback-speed/index.js#getPlayer",
+    "features/playback-speed/index.js#getPlaybackSpeed",
     "features/playback-speed/index.js#install",
     "features/playback-speed/index.js#stepSpeed",
     "features/playback-speed/index.js#resetSpeed"
@@ -3200,7 +3205,7 @@
   },
   {
    "path": "features/playback-speed/native-menu.js",
-   "lines": 152,
+   "lines": 153,
    "header": "YouTube's own speed controls on the TV app, which it turns off for webOS: the Speed button of the player's controls (switched on in the response that carries it) and the speed options of its Settings menu (a flag YouTube reads off its config objects). A speed picked there reaches the controller through the player's setPlaybackRate, which is wrapped wherever YouTube creates it. Everything here follows `isOn()`: with the feature off, YouTube sees what it would have seen.",
    "imports": [
     {
@@ -3231,7 +3236,7 @@
   },
   {
    "path": "features/playback-speed-absent.js",
-   "lines": 15,
+   "lines": 18,
    "header": "What the legacy build (webOS 3 to 6) has in place of features/playback-speed (webpack.config.js): the speed engine needs WebCodecs, which none of those TVs have, so the shortcuts only say so and the panel shows no row.",
    "imports": [
     {
@@ -3244,11 +3249,13 @@
    "importedBy": [],
    "exports": [
     "playbackSpeedSupported",
+    "getPlaybackSpeed",
     "stepSpeed",
     "resetSpeed"
    ],
    "atLoad": {},
    "functions": [
+    "features/playback-speed-absent.js#getPlaybackSpeed",
     "features/playback-speed-absent.js#stepSpeed",
     "features/playback-speed-absent.js#resetSpeed"
    ]
@@ -6388,7 +6395,7 @@
   },
   {
    "path": "ui/index.js",
-   "lines": 17,
+   "lines": 22,
    "header": "The settings UI and remote shortcuts: the panel (panel/), the shortcut router (shortcuts/), the <html> classes behind the themes (styles/), the toasts (toast/). This file keeps the settings reachable and greets the user; the features themselves start in userScript.js.",
    "imports": [
     {
@@ -6425,14 +6432,17 @@
    "atLoad": {
     "calls": [
      "ui/shortcuts/bindings.js#ensureMenuKey",
-     "ui/styles/html-classes.js#initHtmlClasses",
-     "ui/toast/index.js#showNotification"
+     "ui/index.js#startUI"
     ],
-    "browser": [
-     "setTimeout"
-    ]
+    "events": {
+     "listen": [
+      "DOMContentLoaded"
+     ]
+    }
    },
-   "functions": []
+   "functions": [
+    "ui/index.js#startUI"
+   ]
   },
   {
    "path": "ui/panel/controls/checkbox.js",
@@ -6502,7 +6512,7 @@
   },
   {
    "path": "ui/panel/controls/cycle-row.js",
-   "lines": 238,
+   "lines": 260,
    "header": "The left/right cycle rows, each bound to a config key, and the rows built from them for particular settings. Every control registers its config listeners once and never removes them: the panel is built once and lives for the session.",
    "imports": [
     {
@@ -6530,6 +6540,19 @@
      ]
     },
     {
+     "from": "core/page-state.js",
+     "names": [
+      "isWatchPage"
+     ]
+    },
+    {
+     "from": "features/playback-speed/index.js",
+     "names": [
+      "getPlaybackSpeed",
+      "stepSpeed"
+     ]
+    },
+    {
      "from": "ui/dom.js",
      "names": [
       "createElement"
@@ -6554,6 +6577,7 @@
     "createLogoControl",
     "createVideoCodecControl",
     "createThemeControl",
+    "createPlaybackSpeedControl",
     "createThumbnailQualityControl",
     "createSegmentControl",
     "createShortcutControl",
@@ -6576,6 +6600,8 @@
     "ui/panel/controls/cycle-row.js#createLogoControl",
     "ui/panel/controls/cycle-row.js#createVideoCodecControl",
     "ui/panel/controls/cycle-row.js#createThemeControl",
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl",
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl.sync",
     "ui/panel/controls/cycle-row.js#createThumbnailQualityControl",
     "ui/panel/controls/cycle-row.js#createThumbnailQualityControl.sync",
     "ui/panel/controls/cycle-row.js#createSegmentControl",
@@ -6588,7 +6614,7 @@
   },
   {
    "path": "ui/panel/controls/index.js",
-   "lines": 17,
+   "lines": 18,
    "header": "The building blocks of the options panel: checkboxes, sections, the left/right cycle rows and the colour picker, each bound to a config key.",
    "imports": [
     {
@@ -6607,6 +6633,7 @@
     "createLogoControl",
     "createVideoCodecControl",
     "createThemeControl",
+    "createPlaybackSpeedControl",
     "createThumbnailQualityControl",
     "createSegmentControl",
     "createShortcutControl",
@@ -6703,7 +6730,7 @@
   },
   {
    "path": "ui/panel/pages.js",
-   "lines": 249,
+   "lines": 251,
    "header": "The five pages of the options panel. Each builder returns its page element; the panel appends it and decides when it is built (Main up front, the rest one per frame once the panel is on screen).",
    "imports": [
     {
@@ -6766,7 +6793,8 @@
       "createShortcutControl",
       "createPreviewControl",
       "createOpacityControl",
-      "createThemeControl"
+      "createThemeControl",
+      "createPlaybackSpeedControl"
      ]
     },
     {
@@ -7623,7 +7651,7 @@
   },
   {
    "path": "userScript.js",
-   "lines": 92,
+   "lines": 93,
    "header": "The script webOS runs inside YouTube's TV site (built as webOSUserScripts/userScript.js). It loads every feature, installs the global hooks and handles launches and relaunches; the order of the imports below is the order things start in (docs/ARCHITECTURE.md).",
    "imports": [
     {
@@ -7768,6 +7796,7 @@
     ],
     "events": {
      "listen": [
+      "DOMContentLoaded",
       "webOSRelaunch"
      ]
     },
@@ -8336,6 +8365,7 @@
     "ui/panel/controls/cycle-row.js#createOpacityControl",
     "ui/panel/controls/cycle-row.js#createOpacityControl.changeValue",
     "ui/panel/controls/cycle-row.js#createOpacityControl.sync",
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl.sync",
     "ui/panel/controls/cycle-row.js#createThumbnailQualityControl.sync",
     "ui/panel/pages.js#buildDeArrowPage.sync",
     "ui/panel/pages.js#buildMainPage.updateDependencyState",
@@ -8402,6 +8432,7 @@
     "ui/panel/controls/color-picker.js#createColorPicker",
     "ui/panel/controls/cycle-row.js#createCycleControl",
     "ui/panel/controls/cycle-row.js#createOpacityControl",
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl",
     "ui/panel/controls/cycle-row.js#createThumbnailQualityControl",
     "ui/panel/pages.js#buildDeArrowPage",
     "ui/panel/pages.js#buildMainPage",
@@ -9114,6 +9145,7 @@
     "features/screensaver-fix/index.js#classifyPage",
     "features/video-quality/index.js#handleNavigation",
     "features/watch/index.js#Watch.updateVisibility",
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl.sync",
     "ui/panel/panel.js#createOptionsPanel.syncPopup",
     "ui/shortcuts/actions.js#ACTIONS.refresh_page.run",
     "ui/shortcuts/router.js#inScope"
@@ -9383,9 +9415,14 @@
    "exported": false,
    "lines": [
     9,
-    14
+    19
    ],
    "description": "Puts every queued stylesheet into the page as one <style> element.",
+   "events": {
+    "listen": [
+     "DOMContentLoaded"
+    ]
+   },
    "calledBy": [
     "core/styles.js#addStyle"
    ]
@@ -9397,8 +9434,8 @@
    "params": "css",
    "exported": true,
    "lines": [
-    17,
-    20
+    22,
+    25
    ],
    "description": "Queues a stylesheet's text; the first one schedules the insertion, after the bundle's run.",
    "calls": [
@@ -15733,13 +15770,13 @@
    "id": "features/playback-speed/controller.js#createSpeedController",
    "name": "createSpeedController",
    "kind": "function",
-   "params": "{ getPlayer, notify, isOn, isSupported }",
+   "params": "{ getPlayer, notify, isOn, isSupported, onSpeedChange }",
    "exported": true,
    "lines": [
-    97,
-    239
+    98,
+    241
    ],
-   "description": "The controller: `getPlayer()` is YouTube's player element (or null), `notify(text)` shows a toast, `isOn()` whether the setting is on, and `isSupported()` whether this TV can (WebCodecs' AudioDecoder).",
+   "description": "The controller: `getPlayer()` is YouTube's player element (or null), `notify(text)` shows a toast, `isOn()` whether the setting is on, and `isSupported()` whether this TV can (WebCodecs' AudioDecoder), and `onSpeedChange()` updates the settings panel's current value.",
    "calls": [
     "features/playback-speed/controller.js#createAudioSinks",
     "features/playback-speed/controller.js#createSpeedController.onError"
@@ -15755,8 +15792,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    105,
-    105
+    106,
+    106
    ],
    "description": "The speed in effect: 1 while the setting is off or the TV cannot."
   },
@@ -15767,8 +15804,8 @@
    "params": "speed",
    "exported": false,
    "lines": [
-    108,
-    111
+    109,
+    113
    ],
    "description": "Records a new speed, and whether it holds the video at 1080p (core/speed-cap.js).",
    "calls": [
@@ -15787,8 +15824,8 @@
    "params": "player",
    "exported": false,
    "lines": [
-    114,
-    120
+    116,
+    122
    ],
    "description": "The player's position in seconds, 0 when it cannot say.",
    "calledBy": [
@@ -15802,8 +15839,8 @@
    "params": "{ position: at, fromSpeed }",
    "exported": false,
    "lines": [
-    123,
-    153
+    125,
+    155
    ],
    "description": "Reloads the video at the new speed, unless the burst came back to where it started.",
    "calls": [
@@ -15829,8 +15866,8 @@
    "params": "fromSpeed, immediate",
    "exported": false,
    "lines": [
-    156,
-    172
+    158,
+    174
    ],
    "description": "Reloads RELOAD_DELAY_MS from now (at once with `immediate`), keeping the burst's start.",
    "calls": [
@@ -15853,8 +15890,8 @@
    "params": "speed, { immediate = false }",
    "exported": false,
    "lines": [
-    179,
-    193
+    181,
+    195
    ],
    "description": "Plays at `speed` (one of SUPPORTED_SPEEDS): says so, and reloads (at once with `immediate`, for a pick from YouTube's menu). Says why not when the setting is off or the TV cannot.",
    "calls": [
@@ -15874,8 +15911,8 @@
    "params": "dir",
    "exported": false,
    "lines": [
-    196,
-    201
+    198,
+    203
    ],
    "description": "One step up (dir >= 0) or down the speeds, stopping at the ends.",
    "calls": [
@@ -15889,8 +15926,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    204,
-    206
+    206,
+    208
    ],
    "description": "Back to 1x.",
    "calls": [
@@ -15904,8 +15941,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    209,
-    214
+    211,
+    216
    ],
    "description": "The setting was turned off: back to 1x at once, not on the next video.",
    "calls": [
@@ -15920,8 +15957,8 @@
    "params": "e",
    "exported": false,
    "lines": [
-    217,
-    224
+    219,
+    226
    ],
    "description": "The engine cannot play this video (an audio codec WebCodecs lacks): back to 1x.",
    "calls": [
@@ -15939,8 +15976,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    237,
-    237
+    239,
+    239
    ],
    "description": "When the last speed change reloaded the video (Date.now()), 0 before any."
   },
@@ -15992,14 +16029,29 @@
    ]
   },
   {
+   "id": "features/playback-speed/index.js#getPlaybackSpeed",
+   "name": "getPlaybackSpeed",
+   "kind": "arrow",
+   "params": "",
+   "exported": true,
+   "lines": [
+    49,
+    49
+   ],
+   "description": "The session's current speed, also before the engine is installed.",
+   "calledBy": [
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl"
+   ]
+  },
+  {
    "id": "features/playback-speed/index.js#install",
    "name": "install",
    "kind": "function",
    "params": "",
    "exported": false,
    "lines": [
-    53,
-    93
+    56,
+    97
    ],
    "description": "Installs everything, once, the first time the setting is on: the engine's MediaSource hook, YouTube's speed menu and button, and the cap of the next video at 1080p above 1.25x.",
    "calls": [
@@ -16014,6 +16066,9 @@
     "vendor/playback-speed/mse-hook.js#installMseHook"
    ],
    "events": {
+    "emit": [
+     "ytaf-playback-speed-change"
+    ],
     "listen": [
      "yt-player-state-change"
     ]
@@ -16033,8 +16088,8 @@
    "params": "direction",
    "exported": true,
    "lines": [
-    96,
-    107
+    100,
+    111
    ],
    "description": "One step up (+1) or down (-1) the speeds: the Playback Speed + and - shortcuts.",
    "calls": [
@@ -16043,6 +16098,7 @@
     "ui/toast/index.js#showNotification"
    ],
    "calledBy": [
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl",
     "ui/shortcuts/actions.js#(top level)"
    ]
   },
@@ -16053,8 +16109,8 @@
    "params": "",
    "exported": true,
    "lines": [
-    110,
-    112
+    114,
+    116
    ],
    "description": "Back to 1x: the Playback Speed 1x shortcut."
   },
@@ -16065,10 +16121,10 @@
    "params": "response",
    "exported": true,
    "lines": [
-    21,
-    45
+    22,
+    46
    ],
-   "description": "Switches on the Speed button of a parsed response's transport controls (top level, or under playerOverlays), giving it the command that opens YouTube's speed overlay when it has none. Returns how many buttons it switched on.",
+   "description": "Switches on the Speed button of a parsed response's transport controls (top level, or under playerOverlays). A disabled button can carry a command that shows the unavailable message. Give it a command that opens the speed overlay. Returns how many buttons it switched on.",
    "calledBy": [
     "features/playback-speed/index.js#install"
    ]
@@ -16080,8 +16136,8 @@
    "params": "isOn",
    "exported": true,
    "lines": [
-    52,
-    76
+    53,
+    77
    ],
    "description": "Makes YouTube offer its speed options while `isOn()`: `enableSpeedOptions` reads true on every object that does not set it itself (an object that assigns it keeps its own value). Returns the function that takes it away.",
    "calledBy": [
@@ -16095,8 +16151,8 @@
    "params": "original, controller",
    "exported": false,
    "lines": [
-    83,
-    100
+    84,
+    101
    ],
    "description": "The player's setPlaybackRate, wrapped: YouTube's own call goes through, and a supported speed other than the current one (a pick from its menu) is passed to the controller, unless it came right after a reload.",
    "calledBy": [
@@ -16111,8 +16167,8 @@
    "params": "rate",
    "exported": false,
    "lines": [
-    86,
-    97
+    87,
+    98
    ],
    "description": "setPlaybackRate as YouTube calls it, with the pick passed on.",
    "calls": [
@@ -16126,8 +16182,8 @@
    "params": "controller",
    "exported": true,
    "lines": [
-    108,
-    136
+    109,
+    137
    ],
    "description": "Wraps setPlaybackRate where YouTube assigns it on a plain object (its player API is built that way): an accessor on Object.prototype catches the assignment and stores the wrapped function as the object's own property. Returns the function that takes the accessor away.",
    "calls": [
@@ -16144,8 +16200,8 @@
    "params": "player, controller",
    "exported": true,
    "lines": [
-    143,
-    152
+    144,
+    153
    ],
    "description": "Wraps the setPlaybackRate of the player element itself (once), keeping the original for the controller to set the menu's value with. Returns whether it wrapped it now.",
    "calls": [
@@ -16156,14 +16212,26 @@
    ]
   },
   {
+   "id": "features/playback-speed-absent.js#getPlaybackSpeed",
+   "name": "getPlaybackSpeed",
+   "kind": "arrow",
+   "params": "",
+   "exported": true,
+   "lines": [
+    10,
+    10
+   ],
+   "description": "The legacy build always plays at normal speed."
+  },
+  {
    "id": "features/playback-speed-absent.js#stepSpeed",
    "name": "stepSpeed",
    "kind": "function",
    "params": "",
    "exported": true,
    "lines": [
-    10,
-    12
+    13,
+    15
    ],
    "description": "The Playback Speed + and - shortcuts: says the TV cannot.",
    "calls": [
@@ -16177,8 +16245,8 @@
    "params": "",
    "exported": true,
    "lines": [
-    15,
-    15
+    18,
+    18
    ],
    "description": "The Playback Speed 1x shortcut: nothing to reset."
   },
@@ -22386,6 +22454,28 @@
    ]
   },
   {
+   "id": "ui/index.js#startUI",
+   "name": "startUI",
+   "kind": "function",
+   "params": "",
+   "exported": false,
+   "lines": [
+    16,
+    19
+   ],
+   "description": "Applies the UI settings and welcomes the user once the page can show them.",
+   "calls": [
+    "ui/styles/html-classes.js#initHtmlClasses",
+    "ui/toast/index.js#showNotification"
+   ],
+   "browser": [
+    "setTimeout"
+   ],
+   "calledBy": [
+    "ui/index.js#(top level)"
+   ]
+  },
+  {
    "id": "ui/panel/controls/checkbox.js#createConfigCheckbox",
    "name": "createConfigCheckbox",
    "kind": "function",
@@ -22426,6 +22516,7 @@
    ],
    "calledBy": [
     "ui/panel/controls/cycle-row.js#createOpacityControl.sync",
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl.sync",
     "ui/panel/controls/cycle-row.js#createThumbnailQualityControl.sync",
     "ui/panel/pages.js#buildDeArrowPage.sync",
     "ui/panel/pages.js#buildMainPage.updateDependencyState"
@@ -22460,8 +22551,8 @@
    "params": "labelText, displayValueGetter, stepLeft, stepRight, extraElements",
    "exported": false,
    "lines": [
-    31,
-    109
+    33,
+    111
    ],
    "description": "A focusable row: the label on the left, `< value >` on the right. Left and Right (and a click on the row) step the value; the arrows are clickable too. Enter is the panel's: its keyboard handler clicks the focused row. Returns the row and the function that refreshes its value.",
    "calls": [
@@ -22472,7 +22563,8 @@
    ],
    "calledBy": [
     "ui/panel/controls/cycle-row.js#createCycleControl",
-    "ui/panel/controls/cycle-row.js#createOpacityControl"
+    "ui/panel/controls/cycle-row.js#createOpacityControl",
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl"
    ]
   },
   {
@@ -22482,8 +22574,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    41,
-    41
+    43,
+    43
    ],
    "description": "Shows the current value."
   },
@@ -22494,8 +22586,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    51,
-    51
+    53,
+    53
    ],
    "description": "Whether the row is greyed out (setUnavailable): a greyed-out row steps nothing, by key or by pointer.",
    "calledBy": [
@@ -22510,8 +22602,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    54,
-    56
+    56,
+    58
    ],
    "description": "Steps the value back, unless the row is greyed out.",
    "calls": [
@@ -22528,8 +22620,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    58,
-    60
+    60,
+    62
    ],
    "description": "Steps the value forward, unless the row is greyed out.",
    "calls": [
@@ -22546,8 +22638,8 @@
    "params": "text, onPress",
    "exported": false,
    "lines": [
-    63,
-    73
+    65,
+    75
    ],
    "description": "A clickable < or > arrow for the pointer (Magic Remote).",
    "calls": [
@@ -22564,8 +22656,8 @@
    "params": "configKey, labelText, modes, displayMap, extraElements",
    "exported": false,
    "lines": [
-    112,
-    135
+    114,
+    137
    ],
    "description": "A row that cycles `configKey` through `modes`; `displayMap` turns a mode into its label.",
    "calls": [
@@ -22588,8 +22680,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    114,
-    117
+    116,
+    119
    ],
    "description": "The label of the setting's current value (the value itself when the map has none).",
    "calls": [
@@ -22606,8 +22698,8 @@
    "params": "step",
    "exported": false,
    "lines": [
-    119,
-    122
+    121,
+    124
    ],
    "description": "Writes the next (step 1) or previous (-1) value in `modes`, wrapping around.",
    "calls": [
@@ -22625,8 +22717,8 @@
    "params": "configKey, displayMap",
    "exported": false,
    "lines": [
-    142,
-    151
+    144,
+    153
    ],
    "description": "A cycle row that sits among checkbox rows. Its label is indented by one checkbox (the ytaf-aligned rule in controls.css) and starts with the same no-break space the checkbox labels use, so the text lines up with them.",
    "calls": [
@@ -22648,8 +22740,8 @@
    "params": "configKey, displayMap",
    "exported": true,
    "lines": [
-    157,
-    158
+    159,
+    160
    ],
    "description": "A row among checkbox rows that cycles `configKey` through the values of `displayMap` (value -> label): the DeArrow choices and the clock.",
    "calls": [
@@ -22667,8 +22759,8 @@
    "params": "",
    "exported": true,
    "lines": [
-    161,
-    161
+    163,
+    163
    ],
    "description": "The YouTube Logo row (Default, Premium, Hidden).",
    "calls": [
@@ -22690,8 +22782,8 @@
    "params": "",
    "exported": true,
    "lines": [
-    164,
-    165
+    166,
+    167
    ],
    "description": "The Force Video Codec row.",
    "calls": [
@@ -22713,8 +22805,8 @@
    "params": "",
    "exported": true,
    "lines": [
-    168,
-    168
+    170,
+    170
    ],
    "description": "The UI Theme row.",
    "calls": [
@@ -22730,14 +22822,72 @@
    ]
   },
   {
+   "id": "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl",
+   "name": "createPlaybackSpeedControl",
+   "kind": "function",
+   "params": "",
+   "exported": true,
+   "lines": [
+    173,
+    190
+   ],
+   "description": "Changes the current video's speed through the app's engine.",
+   "calls": [
+    "core/config.js#configAddChangeListener",
+    "features/playback-speed/index.js#getPlaybackSpeed",
+    "features/playback-speed/index.js#stepSpeed",
+    "ui/panel/controls/cycle-row.js#createControlRow",
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl.sync"
+   ],
+   "settings": {
+    "listen": [
+     "enablePlaybackSpeed"
+    ]
+   },
+   "events": {
+    "listen": [
+     "ytaf-page-update",
+     "ytaf-playback-speed-change"
+    ]
+   },
+   "calledBy": [
+    "ui/panel/pages.js#buildUITweaksPage"
+   ]
+  },
+  {
+   "id": "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl.sync",
+   "name": "createPlaybackSpeedControl.sync",
+   "kind": "arrow",
+   "params": "",
+   "exported": false,
+   "lines": [
+    181,
+    184
+   ],
+   "description": "Keeps the row in step with the setting, the page and the controller.",
+   "calls": [
+    "core/config.js#configRead",
+    "core/page-state.js#isWatchPage",
+    "ui/panel/controls/checkbox.js#setUnavailable"
+   ],
+   "settings": {
+    "read": [
+     "enablePlaybackSpeed"
+    ]
+   },
+   "calledBy": [
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl"
+   ]
+  },
+  {
    "id": "ui/panel/controls/cycle-row.js#createThumbnailQualityControl",
    "name": "createThumbnailQualityControl",
    "kind": "function",
    "params": "",
    "exported": true,
    "lines": [
-    171,
-    178
+    193,
+    200
    ],
    "description": "The Thumbnail Strategy row, greyed out while Max Thumbnail Quality is off.",
    "calls": [
@@ -22764,8 +22914,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    174,
-    174
+    196,
+    196
    ],
    "description": "The strategy only means anything while the feature it tunes is on.",
    "calls": [
@@ -22788,8 +22938,8 @@
    "params": "key",
    "exported": true,
    "lines": [
-    184,
-    190
+    206,
+    212
    ],
    "description": "The row of one SponsorBlock category (`sbMode_<category>`): its modes, with the category's colour picker.",
    "calls": [
@@ -22814,8 +22964,8 @@
    "params": "keyIdentifier",
    "exported": true,
    "lines": [
-    193,
-    197
+    215,
+    219
    ],
    "description": "The row of one shortcut key (0-9, red, green, blue): the action it runs.",
    "calls": [
@@ -22838,8 +22988,8 @@
    "params": "key",
    "exported": true,
    "lines": [
-    200,
-    207
+    222,
+    229
    ],
    "description": "The Force Previews row (Disabled, Force On, Force Off).",
    "calls": [
@@ -22857,8 +23007,8 @@
    "params": "key",
    "exported": true,
    "lines": [
-    213,
-    238
+    235,
+    260
    ],
    "description": "A 0-100 % row in steps of 5 for setting `key` (the video shelf opacity), greyed out while OLED-Care Mode is off.",
    "calls": [
@@ -22885,8 +23035,8 @@
    "params": "delta",
    "exported": false,
    "lines": [
-    219,
-    222
+    241,
+    244
    ],
    "description": "Adds `delta` to the stored value, kept within 0-100.",
    "calls": [
@@ -22904,8 +23054,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    234,
-    234
+    256,
+    256
    ],
    "description": "The shelf opacity applies under OLED-Care Mode only (ui/styles/html-classes.js).",
    "calls": [
@@ -23416,8 +23566,8 @@
    "params": "text",
    "exported": false,
    "lines": [
-    34,
-    34
+    35,
+    35
    ],
    "description": "A line of small help text under a row.",
    "calls": [
@@ -23435,8 +23585,8 @@
    "params": "text",
    "exported": false,
    "lines": [
-    37,
-    37
+    38,
+    38
    ],
    "description": "The centred small print at the foot of a page: what the feature is and where it comes from.",
    "calls": [
@@ -23454,8 +23604,8 @@
    "params": "",
    "exported": true,
    "lines": [
-    44,
-    100
+    45,
+    101
    ],
    "description": "The Main page: Cosmetic Filtering (Ad Blocking and the filters that depend on it, greyed out while it is off), then the other features.",
    "calls": [
@@ -23499,8 +23649,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    70,
-    75
+    71,
+    76
    ],
    "description": "Greys out the rows that depend on Ad Blocking while it is off.",
    "calls": [
@@ -23523,8 +23673,8 @@
    "params": "",
    "exported": true,
    "lines": [
-    104,
-    135
+    105,
+    136
    ],
    "description": "The SponsorBlock page: the switch, one row per category, and the SponsorBlock options.",
    "calls": [
@@ -23560,8 +23710,8 @@
    "params": "",
    "exported": true,
    "lines": [
-    143,
-    186
+    144,
+    187
    ],
    "description": "The DeArrow page: the switch and the logo, then the title and thumbnail options, greyed out while it is off (and the thumbnail fallback while crowdsourced thumbnails are). Title formatting is in the webOS 22+ build only (features/dearrow/titles.js): the legacy one gets no formatting rows.",
    "calls": [
@@ -23595,8 +23745,8 @@
    "params": "",
    "exported": false,
    "lines": [
-    174,
-    181
+    175,
+    182
    ],
    "description": "Greys out the rows while DeArrow is off, and the fallback while crowdsourced thumbnails are.",
    "calls": [
@@ -23620,8 +23770,8 @@
    "params": "",
    "exported": true,
    "lines": [
-    190,
-    200
+    191,
+    201
    ],
    "description": "The Shortcuts page: one row per configurable key.",
    "calls": [
@@ -23636,8 +23786,8 @@
    "params": "",
    "exported": true,
    "lines": [
-    207,
-    249
+    208,
+    251
    ],
    "description": "The UI Tweaks page: shelf opacity, previews, titles, rows ahead, Liquid Glass, the theme, the emoji fix on webOS 3/4, and playback speed where the TV can (webOS 23 and newer).",
    "calls": [
@@ -23645,6 +23795,7 @@
     "ui/dom.js#createElement",
     "ui/panel/controls/checkbox.js#createConfigCheckbox",
     "ui/panel/controls/cycle-row.js#createOpacityControl",
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl",
     "ui/panel/controls/cycle-row.js#createPreviewControl",
     "ui/panel/controls/cycle-row.js#createThemeControl",
     "ui/panel/controls/section.js#createSection",
@@ -24820,7 +24971,7 @@
     ]
    },
    "calledBy": [
-    "ui/index.js#(top level)"
+    "ui/index.js#startUI"
    ]
   },
   {
@@ -25000,7 +25151,7 @@
     "features/sponsorblock/skipping.js#announceSegment",
     "features/sponsorblock/skipping.js#skipTo",
     "features/video-quality/quality.js#notifyIfUpgraded",
-    "ui/index.js#(top level)",
+    "ui/index.js#startUI",
     "ui/shortcuts/actions.js#ACTIONS.refresh_page.run",
     "ui/shortcuts/actions.js#ACTIONS.sb_manual_skip.run",
     "ui/shortcuts/actions.js#ACTIONS.sb_skip_prev.run",
@@ -27715,10 +27866,12 @@
    "label": "Playback Speed (experimental)",
    "default": false,
    "listen": [
-    "features/playback-speed/index.js#(top level)"
+    "features/playback-speed/index.js#(top level)",
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl"
    ],
    "read": [
-    "features/playback-speed/index.js#isOn"
+    "features/playback-speed/index.js#isOn",
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl.sync"
    ],
    "other": [
     "ui/panel/pages.js#buildUITweaksPage"
@@ -28201,9 +28354,13 @@
    "listen": [
     "core/page-state.js#(top level)",
     "core/per-video.js#bootstrapPerVideo",
+    "core/styles.js#insertPending",
     "features/auto-login/index.js#(top level)",
+    "features/comments-fix.js#(top level)",
     "features/screensaver-fix/index.js#(top level)",
-    "features/video-quality/index.js#setupListeners"
+    "features/video-quality/index.js#setupListeners",
+    "ui/index.js#(top level)",
+    "userScript.js#(top level)"
    ]
   },
   "abort": {
@@ -28396,10 +28553,19 @@
     "features/emoji-font/index.js#(top level)",
     "features/screensaver-fix/index.js#(top level)",
     "features/video-quality/index.js#setupListeners",
-    "features/watch/index.js#Watch.setupGlobalListeners"
+    "features/watch/index.js#Watch.setupGlobalListeners",
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl"
    ],
    "emit": [
     "core/page-state.js#updatePageState"
+   ]
+  },
+  "ytaf-playback-speed-change": {
+   "emit": [
+    "features/playback-speed/index.js#install"
+   ],
+   "listen": [
+    "ui/panel/controls/cycle-row.js#createPlaybackSpeedControl"
    ]
   }
  },
