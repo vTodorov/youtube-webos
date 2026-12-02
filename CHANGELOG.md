@@ -611,7 +611,7 @@ Note: watchtime stats are not filtered as that would likely affect your playback
 + New yt-player-state-change custom event: created a single event dispatcher inside video-quality.js to synchronize video elements/queries across SponsorBlock and watch (clock UI)
 
 ### Garbage Collection — O(1) (thumbnail-quality.js, emoji-font.js)
-+ Cache Clearing Enhancements 
++ Cache Clearing Enhancements
 
 ### Smart UI Pausing (thumbnail-quality.js, emoji-font.js)
 + Thumbnail quality and emoji replacement logic now pauses when not actively viewing the home / video page
@@ -1028,7 +1028,7 @@ Play / Pause shortcut no longer shows YouTube player UI
 
 ### SponsorBlock
 + Cache legacy webOS version check
-+ General optimizations and improvements 
++ General optimizations and improvements
 
 ### Show Time in UI
 + Code redundancy fixes
@@ -1324,7 +1324,7 @@ Bump Dependencies
 
 Thank you for supporting my YouTube webOS extension. To those providing bug reports, feature requests, and feedback, I greatly appreciate it!
 
-New builds will be more thoroughly tested than before thanks to your feedback. If you'd like to test the latest updated builds before release, check the test branch. I will be uploading new builds there frequently. So far this 0.6.2 build has produced 8 test builds published there. 
+New builds will be more thoroughly tested than before thanks to your feedback. If you'd like to test the latest updated builds before release, check the test branch. I will be uploading new builds there frequently. So far this 0.6.2 build has produced 8 test builds published there.
 
 ## Added
 
@@ -1397,7 +1397,7 @@ Added a segment list overlay on the right side of the screen when viewing Sponso
 
 ### Video Playback
 
-Added "Chapter Skip" 
+Added "Chapter Skip"
 
 - Press the 5 key on LG remote during video playback to automatically skip to the start of the next chapter. Only available on videos with chapters.
 

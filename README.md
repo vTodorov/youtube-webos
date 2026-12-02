@@ -139,7 +139,7 @@ This is partially based on <https://webostv.developer.lge.com/develop/getting-st
 
 - Install Developer Mode app from Content Store
 - Enable Developer Mode
-- Enable key server and download TV's private key: `http://TV_IP:9991/webos_rsa`  
+- Enable key server and download TV's private key: `http://TV_IP:9991/webos_rsa`
   The key must be saved under `~/.ssh` (or `%USERPROFILE%\.ssh` on Windows)
 - Configure the device using `ares-setup-device` (`-a` may need to be replaced with `-m` if device named `webos` is already configured)
   - `PASSPHRASE` is the 6-character passphrase printed on screen in developer mode app
